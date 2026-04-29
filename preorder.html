@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Order Form</title>
+    
+  <style>
+
+    body {
+      font-family: Arial;
+      background-color: #8dcef9;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      border-radius: 10px;
+      background-color: #66a8e6;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2760bc;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+    <div class="container">
+  <h2>Project M.A.N.T.A. Pre-Order</h2>
+  <h4>☆ Project M.A.N.T.A. is a waste collection system that utilizes water currents to gather debris from waterways like rivers! </h4>
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Project M.A.N.T.A Size Variant:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="3 ft x 4 ft (1650 PhP)">3 ft x 4 ft (1650 PhP)</option>
+      <option value="7 ft x 8 ft (2590 PhP)">7 ft x 8 ft (2590 PhP)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity" min="1">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value) { // max age is 3 days btw
+    document.cookie = name + "=" + value + "; max-age=259200; path=/";
+  }
+
+  function getCookie(name) {
+    let nameq = name + "=";
+    let cookier = document.cookie.split(";");
+
+    for (let i = 0; i < cookier.length; i++) {
+      let cc = cookier[i];
+
+      if (cc.charAt(0) == " ") {
+        cc = cc.substring(1);
+      }
+
+      if (cc.indexOf(nameq) == 0) {
+        return cc.substring(nameq.length);
+      }
+    }
+    return null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + "=; max-age=0; path=/"
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    //Get values
+    var nam = document.getElementById("name").value.trim();
+    var varnt = document.getElementById("variant").value;
+    var qty = document.getElementById("quantity").value;
+    var site = document.getElementById("pickup").value;
+    var place = document.getElementById("address").value.trim();
+    var tos = document.getElementById("terms");
+
+    // TODO: Validation
+    let error = [];
+
+    if (nam === "") {
+      error.push("Customer Name");
+    }
+
+    if (varnt === "") {
+      error.push("Product Variant");
+    }
+
+    if (qty === "") {
+      error.push("Product Quantity");
+    }
+    else if (qty <= 0) {
+      error.push("Product Quantity must be greater than 0");
+    }
+
+    if (site === "") {
+      error.push("Pick-Up method");
+    }
+    if (site === "Delivery" && place === "") {
+      error.push("Please enter the address of your desired pick up site");
+    }
+
+    if (tos.checked === false) {
+      error.push("Please agree to the terms");
+    }
+
+    if (error.length > 0) {
+      document.getElementById("errorMsg").innerHTML = "Please ensure the following are filled out: " + "</br>" + error.join("</br>")
+      return false;
+    }
+
+    // Otherwise: Store data (cookies + localStorage)
+    setCookie("customername", nam);
+
+    localStorage.setItem("product", varnt);
+    localStorage.setItem("quantity", qty);
+    localStorage.setItem("pickup", site);
+    localStorage.setItem("address", place);
+
+    window.location.href = "summary.html";
+    return false;
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+
+    // TODO: Retrieve stored data
+    // let namee = getCookie("customername"); // commenting this out cus it dont work .
+
+    let namee = localStorage.getItem("customername");
+    let productvarnt = localStorage.getItem("product");
+    let quanty = localStorage.getItem("quantity");
+    let ordersite = localStorage.getItem("pickup");
+    let deliveryplace = localStorage.getItem("address");
+
+    // TODO: If no data: Display error message "No previous order data"
+    if (namee === null && productvarnt === null && quanty === null && ordersite === null && deliveryplace === null) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data.";
+      return;
+    }
+
+    // TODO: Otherwise: Populate fields //what
+    document.getElementById("name").value = namee || "";
+    document.getElementById("variant").value = productvarnt || "";
+    document.getElementById("quantity").value = quanty || "";
+    document.getElementById("pickup").value = ordersite || "";
+    document.getElementById("address").value = deliveryplace || "";
+
+// yhis is literally hell hhow do i do this
+  }
+
+</script>
+
+</body>
+</html>
